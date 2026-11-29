@@ -11,11 +11,13 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              业务模块配置
+│   ├── src/views/WeighHandoverView.vue  离线称重交班与过滤领料专用办理页
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/weigh.py     离线称重交班/可领桶清单/过滤领料接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
@@ -68,6 +70,20 @@ npm run dev
 | 发运交付 | `shipment_honey` | 发运单 | 收货客户、物流方式、发运日期 |
 | 客诉反馈 | `customer_fb` | 客诉记录 | 客诉内容、涉及批次、处理进展 |
 | 设备维护 | `equip_maint` | 维护记录 | 设备名称、保养项目、保养周期 |
+| 野外称重交班 | `weigh_handover` | 队长交班单 | 交班单号、桶号、采收日期、毛重/皮重/净重 |
+
+## 离线称重交班（采收页面入口）
+
+采收页面「导入队长交班文件」进入 `/weigh_handover` 办理，后端在
+`app/services/weigh_handover.py`，接口在 `app/routers/weigh.py`：
+
+- 导入队长离线称重单，逐桶核对桶号（`7`/`07` 归一）、采收日期和重量；
+- 同一桶同一采收日只有一份当前有效净重，历史凭据与冲突单原样可查；
+- 净重未确定（缺件、毛重小于皮重、毛/皮/净不自洽）的桶不进入可领桶清单；
+- 交班文件上传中断可续传补录，同一文件/同一领料单重投不会重复开桶或重复领用；
+- 过滤工段按可领桶清单开立当班领料单，领用净重在领用时冻结，
+  后续更正不覆盖已领桶当时使用的净重；
+- 争议可继续补证，核销时按过滤实际办成的重量核销。
 
 ## 约定
 

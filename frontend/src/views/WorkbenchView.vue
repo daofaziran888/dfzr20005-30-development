@@ -9,6 +9,14 @@
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
+        <RouterLink
+          v-if="meta.key === 'honey_extract'"
+          class="btn"
+          data-testid="open-weigh-handover"
+          to="/weigh_handover"
+        >
+          导入队长交班文件
+        </RouterLink>
         <button class="btn" data-testid="export" type="button" @click="exportRows">
           导出{{ meta.name }}清单
         </button>
@@ -95,6 +103,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import {
   createEntry,
